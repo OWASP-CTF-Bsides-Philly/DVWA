@@ -23,6 +23,7 @@
 *.patch -text
 vulnerabilities/authbypass/index.php whitespace=cr-at-eol
 vulnerabilities/fi/index.php whitespace=cr-at-eol
+vulnerabilities/open_redirect/source/*.php whitespace=cr-at-eol
 
 #
 # Exclude files from exporting
