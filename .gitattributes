@@ -26,6 +26,7 @@ vulnerabilities/fi/index.php whitespace=cr-at-eol
 vulnerabilities/open_redirect/source/*.php whitespace=cr-at-eol
 vulnerabilities/sqli/source/*.php whitespace=cr-at-eol
 vulnerabilities/view_source*.php whitespace=cr-at-eol
+vulnerabilities/exec/source/*.php whitespace=cr-at-eol
 
 #
 # Exclude files from exporting
