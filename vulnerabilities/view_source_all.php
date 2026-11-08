@@ -57,6 +57,12 @@ if (array_key_exists("id", $_GET)) {
 		$controller = @file_get_contents('./xss_d/index.php');
 		$controllerHtml = "<h3>Shared DOM XSS controller</h3><div id=\"code\">" . highlight_string($controller, true) . "</div>";
 	}
+	if ($id === 'csrf') {
+		$helper = @file_get_contents('./csrf/source/csrf_token.php');
+		if ($helper !== false) {
+			$helperHtml = "<h3>Shared CSRF token checks</h3><div id=\"code\">" . highlight_string($helper, true) . "</div>";
+		}
+	}
 
 	switch ($id) {
 		case "javascript":
