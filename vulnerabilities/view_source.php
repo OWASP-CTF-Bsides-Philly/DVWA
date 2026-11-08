@@ -81,6 +81,13 @@ if (array_key_exists ("id", $_GET) && array_key_exists ("security", $_GET)) {
 			$helperHtml = "<h2>vulnerabilities/upload/source/image_upload.php</h2><div id=\"code\">" . highlight_string($helper, true) . "</div>";
 		}
 	}
+	$rendererHtml = '';
+	if ($id === 'xss_s') {
+		$renderer = new ReflectionFunction('dvwaGuestbook');
+		$lines = file($renderer->getFileName());
+		$rendererSource = implode('', array_slice($lines, $renderer->getStartLine() - 1, $renderer->getEndLine() - $renderer->getStartLine() + 1));
+		$rendererHtml = "<h2>Guestbook output renderer</h2><div id=\"code\">" . highlight_string("<?php\n" . $rendererSource, true) . "</div>";
+	}
 
 	$js_html = "";
 	if (file_exists (DVWA_WEB_PAGE_TO_ROOT . "vulnerabilities/{$id}/source/{$security}.js")) {
@@ -110,6 +117,7 @@ if (array_key_exists ("id", $_GET) && array_key_exists ("security", $_GET)) {
 			</table>
 		</div>
 		{$helperHtml}
+		{$rendererHtml}
 		{$js_html}
 		<br /> <br />
 
