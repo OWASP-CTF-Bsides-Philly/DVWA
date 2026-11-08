@@ -33,6 +33,12 @@ if (array_key_exists("id", $_GET)) {
 			$helperHtml = "<h3>Shared SQL Injection Lookup</h3><div id=\"code\">" . highlight_string($helper, true) . "</div>";
 		}
 	}
+	if ($id === 'sqli_blind') {
+		$helper = @file_get_contents('./sqli_blind/source/user_lookup.php');
+		if ($helper !== false) {
+			$helperHtml = "<h3>Shared Blind SQL Injection Lookup</h3><div id=\"code\">" . highlight_string($helper, true) . "</div>";
+		}
+	}
 
 	switch ($id) {
 		case "javascript":
@@ -116,6 +122,7 @@ if (array_key_exists("id", $_GET)) {
 				<td><div id=\"code\">{$lowsrc}</div></td>
 			</tr>
 		</table>
+		{$helperHtml}
 		<br /> <br />
 		{$helperHtml}
 
