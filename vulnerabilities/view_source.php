@@ -75,6 +75,12 @@ if (array_key_exists ("id", $_GET) && array_key_exists ("security", $_GET)) {
 			$helperHtml = "<h2>vulnerabilities/sqli_blind/source/user_lookup.php</h2><div id=\"code\">" . highlight_string($helper, true) . "</div>";
 		}
 	}
+	if ($id === 'upload' && in_array($security, array('low', 'medium', 'high'), true)) {
+		$helper = @file_get_contents(DVWA_WEB_PAGE_TO_ROOT . 'vulnerabilities/upload/source/image_upload.php');
+		if ($helper !== false) {
+			$helperHtml = "<h2>vulnerabilities/upload/source/image_upload.php</h2><div id=\"code\">" . highlight_string($helper, true) . "</div>";
+		}
+	}
 
 	$js_html = "";
 	if (file_exists (DVWA_WEB_PAGE_TO_ROOT . "vulnerabilities/{$id}/source/{$security}.js")) {

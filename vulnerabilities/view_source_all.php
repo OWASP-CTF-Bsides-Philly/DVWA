@@ -39,6 +39,12 @@ if (array_key_exists("id", $_GET)) {
 			$helperHtml = "<h3>Shared Blind SQL Injection Lookup</h3><div id=\"code\">" . highlight_string($helper, true) . "</div>";
 		}
 	}
+	if ($id === 'upload') {
+		$helper = @file_get_contents('./upload/source/image_upload.php');
+		if ($helper !== false) {
+			$helperHtml = "<h3>Shared File Upload Validation</h3><div id=\"code\">" . highlight_string($helper, true) . "</div>";
+		}
+	}
 
 	switch ($id) {
 		case "javascript":
