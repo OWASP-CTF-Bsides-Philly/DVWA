@@ -52,6 +52,11 @@ if (array_key_exists("id", $_GET)) {
 		$rendererSource = implode('', array_slice($lines, $renderer->getStartLine() - 1, $renderer->getEndLine() - $renderer->getStartLine() + 1));
 		$rendererHtml = "<h3>Guestbook output renderer</h3><div id=\"code\">" . highlight_string("<?php\n" . $rendererSource, true) . "</div>";
 	}
+	$controllerHtml = '';
+	if ($id === 'xss_d') {
+		$controller = @file_get_contents('./xss_d/index.php');
+		$controllerHtml = "<h3>Shared DOM XSS controller</h3><div id=\"code\">" . highlight_string($controller, true) . "</div>";
+	}
 
 	switch ($id) {
 		case "javascript":
@@ -83,6 +88,9 @@ if (array_key_exists("id", $_GET)) {
 			break;
 		case "xss_s":
 			$vuln = 'Stored XSS';
+			break;
+		case "xss_d":
+			$vuln = 'DOM XSS';
 			break;
 		case "weak_id":
 			$vuln = 'Weak Session IDs';
@@ -136,6 +144,7 @@ if (array_key_exists("id", $_GET)) {
 			</tr>
 		</table>
 		{$rendererHtml}
+		{$controllerHtml}
 		<br /> <br />
 		{$helperHtml}
 
