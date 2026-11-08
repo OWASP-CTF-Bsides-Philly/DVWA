@@ -63,6 +63,10 @@ if (array_key_exists("id", $_GET)) {
 			$helperHtml = "<h3>Shared CSRF token checks</h3><div id=\"code\">" . highlight_string($helper, true) . "</div>";
 		}
 	}
+	if ($id === 'javascript') {
+		$controller = @file_get_contents('./javascript/index.php');
+		$controllerHtml = "<h3>Shared JavaScript challenge controller</h3><div id=\"code\">" . highlight_string($controller, true) . "</div>";
+	}
 
 	switch ($id) {
 		case "javascript":
