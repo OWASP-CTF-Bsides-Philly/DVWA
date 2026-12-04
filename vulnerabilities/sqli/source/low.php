@@ -3,6 +3,7 @@
 if( isset( $_REQUEST[ 'Submit' ] ) ) {
 	// Get input
 	$id = $_REQUEST[ 'id' ];
+	$id = (int)$id; // patched: cast user_id to int, defeats SQLi (challenge-7-low)
 
 	switch ($_DVWA['SQLI_DB']) {
 		case MYSQL:
