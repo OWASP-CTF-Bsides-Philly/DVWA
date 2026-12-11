@@ -1,23 +1,31 @@
 <?php
-// Map only known quote destinations; never reflect a request into Location.
-$target = $_GET['redirect'] ?? null;
-$destinations = [
-    '1' => 'info.php?id=1',
-    '2' => 'info.php?id=2',
-    'info.php?id=1' => 'info.php?id=1',
-    'info.php?id=2' => 'info.php?id=2',
-];
-if (is_string($target) && isset($destinations[$target])) {
-    // Use the actual local endpoint path, including any deployment prefix.
-    $directory = dirname($_SERVER['SCRIPT_NAME']);
-    if (!preg_match("~^/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+$~D", $directory)) {
-        http_response_code(500);
-        exit;
+// Open redirect remediation: only same-origin, local page references are honoured.
+// Anything with a scheme, host, "//" prefix, backslash, encoding or control
+// character is refused, so a request can never send the browser off-site.
+function dvwa_local_redirect_target($value) {
+    if (!is_string($value) || $value === '' || strlen($value) > 256) {
+        return null;
     }
-    header('Location: ' . $directory . '/' . $destinations[$target], true, 302);
+    // Numeric shortcuts for the two quotes.
+    if ($value === '1' || $value === '2') {
+        return 'info.php?id=' . $value;
+    }
+    // Relative or absolute-path reference to a local .php page or directory,
+    // with an optional plain query string (letters, digits, "_", "-", "=", "&").
+    $local = '~^(?:/|(?:\.{1,2}/)*)(?:[A-Za-z0-9_-]+/)*(?:[A-Za-z0-9_-]+\.php)?(?:\?[A-Za-z0-9_=&-]*)?$~D';
+    if (preg_match($local, $value) !== 1) {
+        return null;
+    }
+    return $value;
+}
+
+$redirect_to = dvwa_local_redirect_target($_GET['redirect'] ?? null);
+if ($redirect_to !== null) {
+    header('Location: ' . $redirect_to, true, 302);
     exit;
 }
-// Preserve the original challenge's error status for rejected destinations.
-http_response_code(500);
-echo '<p>Invalid redirect target.</p>';
+
+http_response_code(400);
+header('Content-Type: text/html; charset=utf-8');
+echo '<p>Invalid or missing redirect target.</p>';
 exit;
