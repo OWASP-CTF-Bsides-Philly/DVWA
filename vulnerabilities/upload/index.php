@@ -55,7 +55,7 @@ $page[ 'body' ] .= "
 			<br />
 			<input type=\"submit\" name=\"Upload\" value=\"Upload\" />\n";
 
-if( $vulnerabilityFile == 'impossible.php' )
+if( true )
 	$page[ 'body' ] .= "			" . tokenField();
 
 $page[ 'body' ] .= "

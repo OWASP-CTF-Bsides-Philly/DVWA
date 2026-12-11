@@ -8,7 +8,7 @@ dvwaDatabaseConnect();
 On impossible only the admin is allowed to retrieve the data.
 */
 
-if (dvwaSecurityLevelGet() == "impossible" && dvwaCurrentUser() != "admin") {
+if (dvwaCurrentUser() != "admin") {
 	print json_encode (array ("result" => "fail", "error" => "Access denied"));
 	exit;
 }
@@ -44,8 +44,11 @@ try {
 	exit;
 }
 
-$query = "UPDATE users SET first_name = '" . $data->first_name . "', last_name = '" .  $data->surname . "' where user_id = " . $data->id . "";
-$result = mysqli_query($GLOBALS["___mysqli_ston"],  $query ) or die( '<pre>' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GLOBALS["___mysqli_ston"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );
+if (!isset($data->id,$data->first_name,$data->surname) || !is_int($data->id) && !ctype_digit((string)$data->id) || !is_string($data->first_name) || !is_string($data->surname)) {
+    http_response_code(400); exit(json_encode(['result'=>'fail','error'=>'Invalid input']));
+}
+$stmt = $db->prepare('UPDATE users SET first_name=?, last_name=? WHERE user_id=?');
+$stmt->execute([$data->first_name,$data->surname,(int)$data->id]);
 
 print json_encode (array ("result" => "ok"));
 exit;

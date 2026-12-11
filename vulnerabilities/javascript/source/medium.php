@@ -1,3 +1,3 @@
 <?php
-$page[ 'body' ] .= '<script src="' . DVWA_WEB_PAGE_TO_ROOT . 'vulnerabilities/javascript/source/medium.js"></script>';
+// Validation is performed on the server in index.php.
 ?>

@@ -620,7 +620,7 @@ function dvwaGuestbook() {
 		}
 		else {
 			$name    = $row[0];
-			$comment = $row[1];
+			$comment = htmlspecialchars($row[1], ENT_QUOTES, 'UTF-8');
 		}
 
 		$guestbook .= "<div id=\"guestbook_comments\">Name: {$name}<br />" . "Message: {$comment}<br /></div>\n";

@@ -222,8 +222,8 @@ class UserController
 			$this->data[$id]->name = $input['name'];
 		}
 		if (array_key_exists ("level", $input)) {
-			$this->data[$id]->level = intval ($input['level']);
-		}
+            return ['status_code_header'=>'HTTP/1.1 403 Forbidden','body'=>json_encode(['error'=>'Role changes are forbidden'])];
+        }
 		$response['status_code_header'] = 'HTTP/1.1 200 OK';
 		$response['body'] = json_encode ($this->data[$id]->toArray($this->version));
 		return $response;

@@ -60,7 +60,7 @@ $page[ 'body' ] .= "
 				</tr>
 			</table>\n";
 
-if( $vulnerabilityFile == 'impossible.php' )
+if( true )
 	$page[ 'body' ] .= "			" . tokenField();
 
 $page[ 'body' ] .= "
