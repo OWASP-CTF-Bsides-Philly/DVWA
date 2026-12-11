@@ -1,19 +1,12 @@
 <?php
 
-function xor_this($cleartext, $key) {
-    // Our output text
-    $outText = '';
+require_once __DIR__ . "/session_crypto.php";
 
-    // Iterate through each character
-    for($i=0; $i<strlen($cleartext);) {
-        for($j=0; ($j<strlen($key) && $i<strlen($cleartext)); $j++,$i++) {
-            $outText .= $cleartext[$i] ^ $key[$j];
-        }
-    }
-    return $outText;
+// The old password was recoverable from a captured message so it has been retired.
+// The new one is random and sealed under a key the decoder below does not use.
+if (!isset ($_SESSION['crypto_low_password'])) {
+	$_SESSION['crypto_low_password'] = bin2hex (random_bytes (16));
 }
-
-$key = "wachtwoord";
 
 $errors = "";
 $success = "";
@@ -28,17 +21,16 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 		if (array_key_exists ('message', $_POST)) {
 			$message = $_POST['message'];
 			if (array_key_exists ('direction', $_POST) && $_POST['direction'] == "decode") {
-				$encoded = xor_this (base64_decode ($message), $key);
+				$encoded = unseal (base64_decode ($message), 'message');
 				$encode_radio_selected = " ";
 				$decode_radio_selected = " checked='checked' ";
 			} else {
-				$encoded = base64_encode(xor_this ($message, $key));
+				$encoded = base64_encode (seal ($message, 'message'));
 			}
 		}
 		if (array_key_exists ('password', $_POST)) {
 			$password = $_POST['password'];
-			$decoded = xor_this (base64_decode ($password), $key);
-			if ($password == "Olifant") {
+			if (is_string ($password) && hash_equals ($_SESSION['crypto_low_password'], $password)) {
 				$success = "Welcome back user";
 			} else {
 				$errors = "Login Failed";
@@ -82,7 +74,7 @@ $html .= "
 		You have intercepted the following message, decode it and log in below.
 		</p>
 		<p>
-		<textarea readonly='readonly' style='width: 600px; height: 28px' id='encoded' name='encoded'>Lg4WGlQZChhSFBYSEB8bBQtPGxdNQSwEHREOAQY=</textarea>
+		<textarea readonly='readonly' style='width: 600px; height: 28px' id='encoded' name='encoded'>" . base64_encode (seal ("Your new password is: " . $_SESSION['crypto_low_password'], 'login')) . "</textarea>
 		</p>
 ";
 

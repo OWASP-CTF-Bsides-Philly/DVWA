@@ -1,3 +1,3 @@
 <?php
-$page[ 'body' ] .= '<script src="' . DVWA_WEB_PAGE_TO_ROOT . 'vulnerabilities/javascript/source/medium.js"></script>';
+// The token is issued and checked by the server, see ../index.php
 ?>
