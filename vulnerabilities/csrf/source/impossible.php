@@ -2,10 +2,10 @@
 
 if( isset( $_GET[ 'Change' ] ) ) {
 	// Check Anti-CSRF token
-	checkToken( $_REQUEST[ 'user_token' ], $_SESSION[ 'session_token' ], 'index.php' );
+	checkToken( $_REQUEST[ 'user_token' ] ?? '', $_SESSION[ 'session_token' ], 'index.php' );
 
 	// Get input
-	$pass_curr = $_GET[ 'password_current' ];
+	$pass_curr = $_GET[ 'password_current' ] ?? '';
 	$pass_new  = $_GET[ 'password_new' ];
 	$pass_conf = $_GET[ 'password_conf' ];
 

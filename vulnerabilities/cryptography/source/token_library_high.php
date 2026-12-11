@@ -1,53 +1,13 @@
 <?php
 
-define ("KEY", "rainbowclimbinghigh");
-define ("ALGO", "aes-128-cbc");
-define ("IV", "1234567812345678");
+require_once __DIR__ . "/session_crypto.php";
 
-function encrypt ($plaintext, $iv) {
-	# Default padding is PKCS#7 which is interchangeable with PKCS#5
-	# https://en.wikipedia.org/wiki/Padding_%28cryptography%29#PKCS#5_and_PKCS#7
-
-	if (strlen ($iv) != 16) {
-		throw new Exception ("IV must be 16 bytes, " . strlen ($iv) . " passed");
-	}
-	$tag = "";
-	$e = openssl_encrypt($plaintext, ALGO, KEY, OPENSSL_RAW_DATA, $iv, $tag);
-	if ($e === false) {
-		throw new Exception ("Encryption failed");
-	}
-	return $e;
-}
-
-function decrypt ($ciphertext, $iv) {
-	if (strlen ($iv) != 16) {
-		throw new Exception ("IV must be 16 bytes, " . strlen ($iv) . " passed");
-	}
-	$e = openssl_decrypt($ciphertext, ALGO, KEY, OPENSSL_RAW_DATA, $iv);
-	if ($e === false) {
-		throw new Exception ("Decryption failed");
-	}
-	return $e;
-}
-
-// Added the debug flag so that when calling from the script
-// the function can print the data used to create the token
-
-function create_token ($debug = false) {
-	$token = "userid:2";
-
-	if ($debug) {
-		print "Clear text token: " . $token . "\n";
-		print "Encryption key: " . KEY . "\n";
-		print "IV: " . (IV) . "\n";
-	}
-
-	$e = encrypt ($token, IV);
-	$data = array (
-					"token" => base64_encode ($e),
-					"iv" => base64_encode (IV)
-				);
-	return json_encode($data);
+function create_token () {
+	$sealed = seal ("userid:2", "high");
+	return json_encode (array (
+					"token" => base64_encode (substr ($sealed, 12)),
+					"iv" => base64_encode (substr ($sealed, 0, 12))
+				));
 }
 
 function check_token ($data) {
@@ -98,8 +58,8 @@ function check_token ($data) {
 						"message" => "Unknown error"
 					);
 		try {
-			$d = decrypt ($ciphertext, $iv); 
-			if (preg_match ("/^userid:(\d+)$/", $d, $matches)) {
+			$d = unseal (strlen ($iv) == 12 ? $iv . $ciphertext : "", "high"); 
+			if (preg_match ("/\Auserid:(\d+)\z/", $d, $matches)) {
 				$id = $matches[1];
 				if (array_key_exists ($id, $users)) {
 					$user = $users[$id];
