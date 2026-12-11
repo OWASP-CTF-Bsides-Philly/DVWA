@@ -1,13 +1,12 @@
 <?php
-$id = $_GET['id'] ?? null;
+$id = isset($_GET['Submit']) ? ($_GET['id'] ?? null) : null;
 if ($id !== null) {
     $row = false;
     if (is_scalar($id) && preg_match('/^[0-9]+$/D', (string)$id)) {
         $id = (int)$id;
         if ($_DVWA['SQLI_DB'] == MYSQL) {
             $stmt = $db->prepare('SELECT first_name, last_name FROM users WHERE user_id = ? LIMIT 1');
-            $stmt->bindValue(1, $id, PDO::PARAM_INT);
-            $stmt->execute();
+            $stmt->execute([$id]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
         } else {
             global $sqlite_db_connection;
