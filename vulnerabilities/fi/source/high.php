@@ -1,13 +1,8 @@
 <?php
-
-// The page we wish to display
-$file = $_GET[ 'page' ];
-
-// Input validation
-if( !fnmatch( "file*", $file ) && $file != "include.php" ) {
-	// This isn't the page we want!
-	echo "ERROR: File not found!";
-	exit;
+$file = $_GET['page'] ?? 'include.php';
+if (!in_array($file, ['include.php', 'file1.php', 'file2.php', 'file3.php'], true)) {
+    http_response_code(400);
+    exit('Invalid page');
 }
-
+$file = dirname(__DIR__) . DIRECTORY_SEPARATOR . $file;
 ?>

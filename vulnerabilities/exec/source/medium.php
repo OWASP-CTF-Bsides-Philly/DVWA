@@ -1,30 +1,11 @@
 <?php
-
-if( isset( $_POST[ 'Submit' ]  ) ) {
-	// Get input
-	$target = $_REQUEST[ 'ip' ];
-
-	// Set blacklist
-	$substitutions = array(
-		'&&' => '',
-		';'  => '',
-	);
-
-	// Remove any of the characters in the array (blacklist).
-	$target = str_replace( array_keys( $substitutions ), $substitutions, $target );
-
-	// Determine OS and execute the ping command.
-	if( stristr( php_uname( 's' ), 'Windows NT' ) ) {
-		// Windows
-		$cmd = shell_exec( 'ping  ' . $target );
-	}
-	else {
-		// *nix
-		$cmd = shell_exec( 'ping  -c 4 ' . $target );
-	}
-
-	// Feedback for the end user
-	$html .= "<pre>{$cmd}</pre>";
+if (isset($_POST['Submit'])) {
+    $target = $_POST['ip'] ?? '';
+    if (!is_string($target) || !filter_var($target, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+        $html .= '<pre>ERROR: Invalid IPv4 address.</pre>';
+    } else {
+        $command = stripos(PHP_OS, 'WIN') === 0 ? 'ping ' : 'ping -c 4 ';
+        $html .= '<pre>' . htmlspecialchars((string)shell_exec($command . escapeshellarg($target)), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</pre>';
+    }
 }
-
 ?>
