@@ -3,6 +3,7 @@
 if( isset( $_SESSION [ 'id' ] ) ) {
 	// Get input
 	$id = $_SESSION[ 'id' ];
+	$id = mysqli_real_escape_string($GLOBALS["___mysqli_ston"], $id);
 
 	switch ($_DVWA['SQLI_DB']) {
 		case MYSQL:
