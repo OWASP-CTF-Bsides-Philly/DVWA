@@ -26,6 +26,47 @@ if (array_key_exists("id", $_GET)) {
 	$impsrc = @file_get_contents("./{$id}/source/impossible.php");
 	$impsrc = str_replace(array('$html .='), array('echo'), $impsrc);
 	$impsrc = highlight_string($impsrc, true);
+	$helperHtml = '';
+	if ($id === 'sqli') {
+		$helper = @file_get_contents(DVWA_WEB_PAGE_TO_ROOT . 'vulnerabilities/sqli/source/user_lookup.php');
+		if ($helper !== false) {
+			$helperHtml = "<h3>Shared SQL Injection Lookup</h3><div id=\"code\">" . highlight_string($helper, true) . "</div>";
+		}
+	}
+	if ($id === 'sqli_blind') {
+		$helper = @file_get_contents('./sqli_blind/source/user_lookup.php');
+		if ($helper !== false) {
+			$helperHtml = "<h3>Shared Blind SQL Injection Lookup</h3><div id=\"code\">" . highlight_string($helper, true) . "</div>";
+		}
+	}
+	if ($id === 'upload') {
+		$helper = @file_get_contents('./upload/source/image_upload.php');
+		if ($helper !== false) {
+			$helperHtml = "<h3>Shared File Upload Validation</h3><div id=\"code\">" . highlight_string($helper, true) . "</div>";
+		}
+	}
+	$rendererHtml = '';
+	if ($id === 'xss_s') {
+		$renderer = new ReflectionFunction('dvwaGuestbook');
+		$lines = file($renderer->getFileName());
+		$rendererSource = implode('', array_slice($lines, $renderer->getStartLine() - 1, $renderer->getEndLine() - $renderer->getStartLine() + 1));
+		$rendererHtml = "<h3>Guestbook output renderer</h3><div id=\"code\">" . highlight_string("<?php\n" . $rendererSource, true) . "</div>";
+	}
+	$controllerHtml = '';
+	if ($id === 'xss_d') {
+		$controller = @file_get_contents('./xss_d/index.php');
+		$controllerHtml = "<h3>Shared DOM XSS controller</h3><div id=\"code\">" . highlight_string($controller, true) . "</div>";
+	}
+	if ($id === 'csrf') {
+		$helper = @file_get_contents('./csrf/source/csrf_token.php');
+		if ($helper !== false) {
+			$helperHtml = "<h3>Shared CSRF token checks</h3><div id=\"code\">" . highlight_string($helper, true) . "</div>";
+		}
+	}
+	if ($id === 'javascript') {
+		$controller = @file_get_contents('./javascript/index.php');
+		$controllerHtml = "<h3>Shared JavaScript challenge controller</h3><div id=\"code\">" . highlight_string($controller, true) . "</div>";
+	}
 
 	switch ($id) {
 		case "javascript":
@@ -57,6 +98,9 @@ if (array_key_exists("id", $_GET)) {
 			break;
 		case "xss_s":
 			$vuln = 'Stored XSS';
+			break;
+		case "xss_d":
+			$vuln = 'DOM XSS';
 			break;
 		case "weak_id":
 			$vuln = 'Weak Session IDs';
@@ -109,7 +153,10 @@ if (array_key_exists("id", $_GET)) {
 				<td><div id=\"code\">{$lowsrc}</div></td>
 			</tr>
 		</table>
+		{$rendererHtml}
+		{$controllerHtml}
 		<br /> <br />
+		{$helperHtml}
 
 		<form>
 			<input type=\"button\" value=\"<-- Back\" onclick=\"history.go(-1);return true;\">
