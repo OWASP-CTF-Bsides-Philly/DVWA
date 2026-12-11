@@ -254,7 +254,7 @@ function dvwaMessagePush( $pMessage ) {
 	if( !isset( $dvwaSession[ 'messages' ] ) ) {
 		$dvwaSession[ 'messages' ] = array();
 	}
-	$dvwaSession[ 'messages' ][] = htmlspecialchars($pMessage);
+	$dvwaSession[ 'messages' ][] = $pMessage;
 }
 
 
