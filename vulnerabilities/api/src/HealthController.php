@@ -85,7 +85,16 @@ class HealthController
 		if (array_key_exists ("target", $input)) {
 			$target = $input['target'];
 
-			exec ("ping -c 4 " . $target, $output, $ret_var);
+            // Accept IP literals or ordinary DNS names, never shell syntax.
+            if (!is_string($target) || strlen($target) > 253 ||
+                (!filter_var($target, FILTER_VALIDATE_IP) &&
+                 !preg_match('/\A[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.?\z/D', $target))) {
+                return ['status_code_header'=>'HTTP/1.1 400 Bad Request','body'=>json_encode(['status'=>'Invalid target'])];
+            }
+            // Argument-array execution bypasses the shell entirely (PHP 7.4+).
+            $process = proc_open(['ping', '-c', '4', '-W', '2', '--', $target],
+                [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+            $ret_var = is_resource($process) ? proc_close($process) : 1;
 
 			if ($ret_var == 0) {
 				$response['status_code_header'] = 'HTTP/1.1 200 OK';

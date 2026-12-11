@@ -1,35 +1,23 @@
 <?php
-
-if( isset( $_GET[ 'Login' ] ) ) {
-	// Sanitise username input
-	$user = $_GET[ 'username' ];
-	$user = ((isset($GLOBALS["___mysqli_ston"]) && is_object($GLOBALS["___mysqli_ston"])) ? mysqli_real_escape_string($GLOBALS["___mysqli_ston"],  $user ) : ((trigger_error("[MySQLConverterToo] Fix the mysql_escape_string() call! This code does not work.", E_USER_ERROR)) ? "" : ""));
-
-	// Sanitise password input
-	$pass = $_GET[ 'password' ];
-	$pass = ((isset($GLOBALS["___mysqli_ston"]) && is_object($GLOBALS["___mysqli_ston"])) ? mysqli_real_escape_string($GLOBALS["___mysqli_ston"],  $pass ) : ((trigger_error("[MySQLConverterToo] Fix the mysql_escape_string() call! This code does not work.", E_USER_ERROR)) ? "" : ""));
-	$pass = md5( $pass );
-
-	// Check the database
-	$query  = "SELECT * FROM `users` WHERE user = '$user' AND password = '$pass';";
-	$result = mysqli_query($GLOBALS["___mysqli_ston"],  $query ) or die( '<pre>' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GLOBALS["___mysqli_ston"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );
-
-	if( $result && mysqli_num_rows( $result ) == 1 ) {
-		// Get users details
-		$row    = mysqli_fetch_assoc( $result );
-		$avatar = $row["avatar"];
-
-		// Login successful
-		$html .= "<p>Welcome to the password protected area {$user}</p>";
-		$html .= "<img src=\"{$avatar}\" />";
-	}
-	else {
-		// Login failed
-		sleep( 2 );
-		$html .= "<pre><br />Username and/or password incorrect.</pre>";
-	}
-
-	((is_null($___mysqli_res = mysqli_close($GLOBALS["___mysqli_ston"]))) ? false : $___mysqli_res);
+if (isset($_POST['Login']) && is_string($_POST['username'] ?? null) && is_string($_POST['password'] ?? null)) {
+    checkToken($_POST['user_token'] ?? '', $_SESSION['session_token'], 'index.php');
+    $user = $_POST['username'];
+    $db->beginTransaction();
+    try {
+        $q = $db->prepare('SELECT * FROM users WHERE user = ? LIMIT 1 FOR UPDATE');
+        $q->execute([$user]);
+        $row = $q->fetch();
+        $recent = $row && strtotime($row['last_login']) > time() - 900;
+        $count = $recent ? (int)$row['failed_login'] : 0;
+        if ($row && $count < 3 && hash_equals($row['password'], md5($_POST['password']))) {
+            $db->prepare('UPDATE users SET failed_login=0, last_login=NOW() WHERE user=?')->execute([$user]);
+            $html .= '<p>Welcome to the password protected area <em>' . htmlspecialchars($user, ENT_QUOTES, 'UTF-8') . '</em></p><img src="' . htmlspecialchars($row['avatar'], ENT_QUOTES, 'UTF-8') . '" />';
+        } else {
+            if ($row && $count < 3) $db->prepare('UPDATE users SET failed_login=?, last_login=NOW() WHERE user=?')->execute([$count+1,$user]);
+            $html .= '<pre>Username and/or password incorrect or account temporarily locked.</pre>';
+        }
+        $db->commit();
+    } catch (Throwable $e) { $db->rollBack(); throw $e; }
 }
-
+generateSessionToken();
 ?>
