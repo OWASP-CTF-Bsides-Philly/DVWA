@@ -1,14 +1,6 @@
 <?php
-
-header ("X-XSS-Protection: 0");
-
-// Is there any input?
-if( array_key_exists( "name", $_GET ) && $_GET[ 'name' ] != NULL ) {
-	// Get input
-	$name = str_replace( '<script>', '', $_GET[ 'name' ] );
-
-	// Feedback for end user
-	$html .= "<pre>Hello {$name}</pre>";
+$name = $_GET['name'] ?? '';
+if (is_string($name) && $name !== '') {
+    $html .= '<pre>Hello ' . htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</pre>';
 }
-
 ?>
